@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+  content="width=device-width, initial-scale=1.0">
+
+  <title>Delivery Rider</title>
+
+  <link rel="stylesheet"
+  href="style.css">
+
+</head>
+
+<body>
+
+  <!-- LOGIN + ROLE CHECK -->
+
+  <script>
+
+    const isLoggedIn =
+      localStorage.getItem("isLoggedIn");
+
+    const role =
+      localStorage.getItem("role");
+
+    if(isLoggedIn !== "true"){
+
+      window.location.href =
+        "login.html";
+
+    }
+
+    if(role !== "rider"){
+
+      window.location.href =
+        "index.html";
+
+    }
+
+  </script>
+
+  <!-- HEADER -->
+
+  <header class="header">
+
+    <div style="
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    ">
+
+      <h1>Delivery Rider</h1>
+
+      <button
+        id="logout-btn"
+        style="
+          background:white;
+          color:#ff5722;
+          border:none;
+          padding:8px 12px;
+          border-radius:8px;
+          font-weight:bold;
+        "
+      >
+        Logout
+      </button>
+
+    </div>
+
+  </header>
+
+  <!-- DELIVERY ORDERS -->
+
+  <section
+    id="delivery-orders"
+    class="cart-container"
+  ></section>
+
+  <!-- BOTTOM NAV -->
+
+  <nav class="bottom-nav">
+
+    <a href="rider.html">
+      🛵 Deliveries
+    </a>
+
+    <a href="profile.html">
+      👤 Profile
+    </a>
+
+  </nav>
+
+  <!-- SCRIPT -->
+
+  <script>
+
+    let orders =
+      JSON.parse(
+        localStorage.getItem("orders")
+      ) || [];
+
+    const container =
+      document.getElementById(
+        "delivery-orders"
+      );
+
+    /* STATUS COLOR */
+
+    function getStatusColor(status){
+
+      if(status === "Accepted"){
+
+        return "blue";
+
+      }
+
+      if(status === "Preparing"){
+
+        return "orange";
+
+      }
+
+      if(status === "Delivered"){
+
+        return "green";
+
+      }
+
+      return "#555";
+
+    }
+
+    /* RENDER ORDERS */
+
+    function renderOrders(){
+
+      container.innerHTML = "";
+
+      const activeOrders =
+        orders.filter(
+          order =>
+          order.status === "Accepted" ||
+          order.status === "Preparing"
+        );
+
+      if(activeOrders.length === 0){
+
+        container.innerHTML = `
+
+          <div class="banner">
+
+            <h2>
+              No Deliveries
+            </h2>
+
+            <p>
+              Delivery orders will appear here
+            </p>
+
+          </div>
+
+        `;
+
+        return;
+
+      }
+
+      activeOrders
+      .slice()
+      .reverse()
+      .forEach((order) => {
+
+        container.innerHTML += `
+
+          <div class="cart-card">
+
+            <div>
+
+              <h3>
+                ${order.customerName}
+              </h3>
+
+              <p>
+                📞 ${order.mobile}
+              </p>
+
+              <p>
+                📍 ${order.address}
+              </p>
+
+              <p>
+                🕒 ${order.date}
+              </p>
+
+              <p>
+                💳 ${order.paymentMethod}
+              </p>
+
+              <p style="
+                color:${getStatusColor(order.status)};
+                font-weight:bold;
+                margin-top:8px;
+              ">
+
+                ${order.status}
+
+              </p>
+
+            </div>
+
+            <div>
+
+              <h2>
+                ₹${order.total}
+              </h2>
+
+              <br>
+
+              <button
+                onclick="markDelivered('${order.date}')"
+                class="checkout-btn"
+                style="
+                  background:green;
+                  padding:10px;
+                  font-size:12px;
+                "
+              >
+
+                Delivered
+
+              </button>
+
+            </div>
+
+          </div>
+
+        `;
+
+      });
+
+    }
+
+    /* MARK DELIVERED */
+
+    function markDelivered(date){
+
+      const orderIndex =
+        orders.findIndex(
+          order => order.date === date
+        );
+
+      if(orderIndex !== -1){
+
+        orders[orderIndex].status =
+          "Delivered";
+
+        localStorage.setItem(
+          "orders",
+          JSON.stringify(orders)
+        );
+
+        renderOrders();
+
+      }
+
+    }
+
+    /* LOGOUT */
+
+    document.getElementById(
+      "logout-btn"
+    ).addEventListener("click", () => {
+
+      localStorage.removeItem(
+        "isLoggedIn"
+      );
+
+      localStorage.removeItem(
+        "role"
+      );
+
+      window.location.href =
+        "login.html";
+
+    });
+
+    /* INITIAL LOAD */
+
+    renderOrders();
+
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+  content="width=device-width, initial-scale=1.0">
+
+  <title>OTP Verification</title>
+
+  <link rel="stylesheet"
+  href="style.css">
+
+</head>
+
+<body>
+
+  <!-- AUTO LOGIN CHECK -->
+
+  <script>
+
+    const isLoggedIn =
+      localStorage.getItem("isLoggedIn");
+
+    const savedRole =
+      localStorage.getItem("role");
+
+    if(isLoggedIn === "true"){
+
+      if(savedRole === "admin"){
+
+        window.location.href =
+          "admin.html";
+
+      }else if(savedRole === "kitchen"){
+
+        window.location.href =
+          "kitchen.html";
+
+      }else if(savedRole === "rider"){
+
+        window.location.href =
+          "rider.html";
+
+      }else{
+
+        window.location.href =
+          "index.html";
+
+      }
+
+    }
+
+  </script>
+
+  <!-- OTP BOX -->
+
+  <div style="
+    padding:20px;
+    margin-top:80px;
+  ">
+
+    <h1 style="
+      color:#ff5722;
+      margin-bottom:10px;
+      text-align:center;
+    ">
+
+      OTP Verification
+
+    </h1>
+
+    <p style="
+      color:#666;
+      margin-bottom:30px;
+      text-align:center;
+    ">
+
+      Enter 1234 as demo OTP
+
+    </p>
+
+    <!-- OTP INPUT -->
+
+    <input
+      type="text"
+      placeholder="Enter OTP"
+      class="search"
+      id="otp"
+      maxlength="4"
+    >
+
+    <br><br>
+
+    <!-- VERIFY BUTTON -->
+
+    <button
+      id="verify-otp"
+      class="checkout-btn"
+    >
+
+      Verify OTP
+
+    </button>
+
+    <br><br>
+
+    <!-- BACK BUTTON -->
+
+    <a href="login.html">
+
+      <button
+        class="checkout-btn"
+        style="
+          background:#222;
+        "
+      >
+
+        Back To Login
+
+      </button>
+
+    </a>
+
+  </div>
+
+  <!-- SCRIPT -->
+
+  <script>
+
+    document.getElementById(
+      "verify-otp"
+    ).addEventListener("click", () => {
+
+      const otp =
+        document.getElementById(
+          "otp"
+        ).value.trim();
+
+      /* DEMO OTP */
+
+      if(otp === "1234"){
+
+        localStorage.setItem(
+          "isLoggedIn",
+          "true"
+        );
+
+        /* ROLE CHECK */
+
+        const role =
+          localStorage.getItem("role");
+
+        if(role === "admin"){
+
+          window.location.href =
+            "admin.html";
+
+        }else if(role === "kitchen"){
+
+          window.location.href =
+            "kitchen.html";
+
+        }else if(role === "rider"){
+
+          window.location.href =
+            "rider.html";
+
+        }else{
+
+          window.location.href =
+            "index.html";
+
+        }
+
+      }else{
+
+        alert(
+          "Invalid OTP"
+        );
+
+      }
+
+    });
+
+  </script>
+
+</body>
+
+</html>

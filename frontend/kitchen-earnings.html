@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+  content="width=device-width, initial-scale=1.0">
+
+  <title>Admin Panel</title>
+
+  <link rel="stylesheet"
+  href="style.css">
+
+</head>
+
+<body>
+
+  <!-- LOGIN + ROLE CHECK -->
+
+  <script>
+
+    const isLoggedIn =
+      localStorage.getItem("isLoggedIn");
+
+    const role =
+      localStorage.getItem("role");
+
+    if(isLoggedIn !== "true"){
+
+      window.location.href =
+        "login.html";
+
+    }
+
+    if(role !== "admin"){
+
+      window.location.href =
+        "index.html";
+
+    }
+
+  </script>
+
+  <!-- HEADER -->
+
+  <header class="header">
+
+    <div style="
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    ">
+
+      <h1>Admin Panel</h1>
+
+      <button
+        id="logout-btn"
+        style="
+          background:white;
+          color:#ff5722;
+          border:none;
+          padding:8px 12px;
+          border-radius:8px;
+          font-weight:bold;
+        "
+      >
+        Logout
+      </button>
+
+    </div>
+
+  </header>
+
+  <!-- DASHBOARD -->
+
+  <section style="padding:15px;">
+
+    <!-- TOTAL USERS -->
+
+    <div class="banner">
+
+      <h2 id="total-users">
+
+        0
+
+      </h2>
+
+      <p>
+        Total Users
+      </p>
+
+    </div>
+
+    <br>
+
+    <!-- TOTAL ORDERS -->
+
+    <div class="banner">
+
+      <h2 id="total-orders">
+
+        0
+
+      </h2>
+
+      <p>
+        Total Orders
+      </p>
+
+    </div>
+
+    <br>
+
+    <!-- TOTAL REVENUE -->
+
+    <div class="banner">
+
+      <h2 id="total-revenue">
+
+        ₹0
+
+      </h2>
+
+      <p>
+        Total Revenue
+      </p>
+
+    </div>
+
+    <br>
+
+    <!-- TOTAL MEALS -->
+
+    <div class="banner">
+
+      <h2 id="total-meals">
+
+        0
+
+      </h2>
+
+      <p>
+        Total Meals
+      </p>
+
+    </div>
+
+  </section>
+
+  <!-- USERS SECTION -->
+
+  <section style="padding:15px;">
+
+    <div class="banner">
+
+      <h2>
+        Registered Users
+      </h2>
+
+    </div>
+
+  </section>
+
+  <section
+    id="users-container"
+    class="cart-container"
+  ></section>
+
+  <!-- ORDERS SECTION -->
+
+  <section style="padding:15px;">
+
+    <div class="banner">
+
+      <h2>
+        Recent Orders
+      </h2>
+
+    </div>
+
+  </section>
+
+  <section
+    id="orders-container"
+    class="cart-container"
+  ></section>
+
+  <!-- NAVIGATION -->
+
+  <nav class="bottom-nav">
+
+    <a href="admin.html">
+      📊 Dashboard
+    </a>
+
+    <a href="kitchen-orders.html">
+      📦 Orders
+    </a>
+
+    <a href="kitchen.html">
+      🍱 Kitchens
+    </a>
+
+  </nav>
+
+  <!-- SCRIPT -->
+
+  <script>
+
+    /* LOAD DATA */
+
+    const users =
+      JSON.parse(
+        localStorage.getItem("users")
+      ) || [];
+
+    const orders =
+      JSON.parse(
+        localStorage.getItem("orders")
+      ) || [];
+
+    const meals =
+      JSON.parse(
+        localStorage.getItem("meals")
+      ) || [];
+
+    /* CALCULATE REVENUE */
+
+    let revenue = 0;
+
+    orders.forEach((order) => {
+
+      revenue +=
+        Number(order.total);
+
+    });
+
+    /* UPDATE DASHBOARD */
+
+    document.getElementById(
+      "total-users"
+    ).innerHTML =
+    users.length;
+
+    document.getElementById(
+      "total-orders"
+    ).innerHTML =
+    orders.length;
+
+    document.getElementById(
+      "total-revenue"
+    ).innerHTML =
+    `₹${revenue}`;
+
+    document.getElementById(
+      "total-meals"
+    ).innerHTML =
+    meals.length;
+
+    /* USERS LIST */
+
+    const usersContainer =
+      document.getElementById(
+        "users-container"
+      );
+
+    if(users.length === 0){
+
+      usersContainer.innerHTML = `
+
+        <div class="banner">
+
+          <h2>
+            No Users
+          </h2>
+
+          <p>
+            Users will appear here
+          </p>
+
+        </div>
+
+      `;
+
+    }else{
+
+      users
+      .slice()
+      .reverse()
+      .forEach((user) => {
+
+        usersContainer.innerHTML += `
+
+          <div class="cart-card">
+
+            <div>
+
+              <h3>
+                ${user.mobile}
+              </h3>
+
+              <p>
+                Role:
+                ${user.role}
+              </p>
+
+            </div>
+
+          </div>
+
+        `;
+
+      });
+
+    }
+
+    /* ORDERS LIST */
+
+    const ordersContainer =
+      document.getElementById(
+        "orders-container"
+      );
+
+    if(orders.length === 0){
+
+      ordersContainer.innerHTML += `
+
+        <div class="banner">
+
+          <h2>
+            No Orders
+          </h2>
+
+          <p>
+            Orders will appear here
+          </p>
+
+        </div>
+
+      `;
+
+    }else{
+
+      orders
+      .slice()
+      .reverse()
+      .slice(0,10)
+      .forEach((order) => {
+
+        ordersContainer.innerHTML += `
+
+          <div class="cart-card">
+
+            <div>
+
+              <h3>
+                ${order.customerName}
+              </h3>
+
+              <p>
+                ${order.mobile}
+              </p>
+
+              <p>
+                ${order.address}
+              </p>
+
+              <p>
+                ${order.status}
+              </p>
+
+            </div>
+
+            <div>
+
+              <h2>
+                ₹${order.total}
+              </h2>
+
+            </div>
+
+          </div>
+
+        `;
+
+      });
+
+    }
+
+    /* LOGOUT */
+
+    document.getElementById(
+      "logout-btn"
+    ).addEventListener("click", () => {
+
+      localStorage.removeItem(
+        "isLoggedIn"
+      );
+
+      localStorage.removeItem(
+        "role"
+      );
+
+      window.location.href =
+        "login.html";
+
+    });
+
+  </script>
+
+</body>
+
+</html>

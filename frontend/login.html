@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+  content="width=device-width, initial-scale=1.0">
+
+  <title>TiffinBox Login</title>
+
+  <link rel="stylesheet"
+  href="style.css">
+
+</head>
+
+<body>
+
+  <!-- AUTO LOGIN CHECK -->
+
+  <script>
+
+    const isLoggedIn =
+      localStorage.getItem("isLoggedIn");
+
+    const savedRole =
+      localStorage.getItem("role");
+
+    if(isLoggedIn === "true"){
+
+      if(savedRole === "admin"){
+
+        window.location.href =
+          "admin.html";
+
+      }else if(savedRole === "kitchen"){
+
+        window.location.href =
+          "kitchen.html";
+
+      }else if(savedRole === "rider"){
+
+        window.location.href =
+          "rider.html";
+
+      }else{
+
+        window.location.href =
+          "index.html";
+
+      }
+
+    }
+
+  </script>
+
+  <!-- LOGIN BOX -->
+
+  <div style="
+    padding:20px;
+    margin-top:60px;
+  ">
+
+    <h1 style="
+      color:#ff5722;
+      margin-bottom:10px;
+      text-align:center;
+    ">
+
+      Welcome To TiffinBox
+
+    </h1>
+
+    <p style="
+      color:#666;
+      text-align:center;
+      margin-bottom:30px;
+    ">
+
+      Login with mobile number
+
+    </p>
+
+    <!-- MOBILE INPUT -->
+
+    <input
+      type="text"
+      placeholder="Enter Mobile Number"
+      class="search"
+      id="mobile"
+    >
+
+    <br><br>
+
+    <!-- CUSTOMER LOGIN -->
+
+    <button
+      id="customer-login"
+      class="checkout-btn"
+    >
+
+      👤 Customer Login
+
+    </button>
+
+    <br><br>
+
+    <!-- KITCHEN LOGIN -->
+
+    <button
+      id="kitchen-login"
+      class="checkout-btn"
+      style="
+        background:#222;
+      "
+    >
+
+      🍱 Kitchen Partner Login
+
+    </button>
+
+    <br><br>
+
+    <!-- RIDER LOGIN -->
+
+    <button
+      id="rider-login"
+      class="checkout-btn"
+      style="
+        background:green;
+      "
+    >
+
+      🛵 Delivery Rider Login
+
+    </button>
+
+    <br><br>
+
+    <!-- ADMIN LOGIN -->
+
+    <button
+      id="admin-login"
+      class="checkout-btn"
+      style="
+        background:#8e24aa;
+      "
+    >
+
+      👑 Admin Login
+
+    </button>
+
+  </div>
+
+  <!-- SCRIPT -->
+
+  <script>
+
+    /* SAVE USER FUNCTION */
+
+    function saveUser(mobile,role){
+
+      let users =
+        JSON.parse(
+          localStorage.getItem("users")
+        ) || [];
+
+      const alreadyExists =
+        users.find(
+          user => user.mobile === mobile
+        );
+
+      if(!alreadyExists){
+
+        users.push({
+
+          mobile: mobile,
+
+          role: role,
+
+          joinedAt:
+            new Date().toLocaleString()
+
+        });
+
+        localStorage.setItem(
+          "users",
+          JSON.stringify(users)
+        );
+
+      }
+
+    }
+
+    /* CUSTOMER LOGIN */
+
+    document.getElementById(
+      "customer-login"
+    ).addEventListener("click", () => {
+
+      const mobile =
+        document.getElementById(
+          "mobile"
+        ).value.trim();
+
+      if(mobile === ""){
+
+        alert(
+          "Enter Mobile Number"
+        );
+
+        return;
+
+      }
+
+      localStorage.setItem(
+        "mobile",
+        mobile
+      );
+
+      localStorage.setItem(
+        "role",
+        "customer"
+      );
+
+      saveUser(
+        mobile,
+        "customer"
+      );
+
+      window.location.href =
+        "otp.html";
+
+    });
+
+    /* KITCHEN LOGIN */
+
+    document.getElementById(
+      "kitchen-login"
+    ).addEventListener("click", () => {
+
+      const mobile =
+        document.getElementById(
+          "mobile"
+        ).value.trim();
+
+      if(mobile === ""){
+
+        alert(
+          "Enter Mobile Number"
+        );
+
+        return;
+
+      }
+
+      localStorage.setItem(
+        "mobile",
+        mobile
+      );
+
+      localStorage.setItem(
+        "role",
+        "kitchen"
+      );
+
+      saveUser(
+        mobile,
+        "kitchen"
+      );
+
+      window.location.href =
+        "otp.html";
+
+    });
+
+    /* RIDER LOGIN */
+
+    document.getElementById(
+      "rider-login"
+    ).addEventListener("click", () => {
+
+      const mobile =
+        document.getElementById(
+          "mobile"
+        ).value.trim();
+
+      if(mobile === ""){
+
+        alert(
+          "Enter Mobile Number"
+        );
+
+        return;
+
+      }
+
+      localStorage.setItem(
+        "mobile",
+        mobile
+      );
+
+      localStorage.setItem(
+        "role",
+        "rider"
+      );
+
+      saveUser(
+        mobile,
+        "rider"
+      );
+
+      window.location.href =
+        "otp.html";
+
+    });
+
+    /* ADMIN LOGIN */
+
+    document.getElementById(
+      "admin-login"
+    ).addEventListener("click", () => {
+
+      const mobile =
+        document.getElementById(
+          "mobile"
+        ).value.trim();
+
+      if(mobile === ""){
+
+        alert(
+          "Enter Mobile Number"
+        );
+
+        return;
+
+      }
+
+      /* DEMO ADMIN NUMBER */
+
+      if(mobile !== "9999999999"){
+
+        alert(
+          "Not Authorized"
+        );
+
+        return;
+
+      }
+
+      localStorage.setItem(
+        "mobile",
+        mobile
+      );
+
+      localStorage.setItem(
+        "role",
+        "admin"
+      );
+
+      saveUser(
+        mobile,
+        "admin"
+      );
+
+      window.location.href =
+        "otp.html";
+
+    });
+
+  </script>
+
+</body>
+
+</html>

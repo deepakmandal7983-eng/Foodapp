@@ -1,0 +1,70 @@
+/* KITCHEN LOGIN */
+
+document.getElementById(
+  "kitchen-login"
+).addEventListener("click", () => {
+
+  const mobile =
+    document.getElementById("mobile")
+    .value.trim();
+
+  if(mobile === ""){
+
+    alert("Enter Mobile Number");
+
+    return;
+
+  }
+
+  /* SAVE MOBILE */
+
+  localStorage.setItem(
+    "mobile",
+    mobile
+  );
+
+  /* SAVE USER */
+
+  let users =
+    JSON.parse(
+      localStorage.getItem("users")
+    ) || [];
+
+  const alreadyExists =
+    users.find(
+      user => user.mobile === mobile
+    );
+
+  if(!alreadyExists){
+
+    users.push({
+
+      mobile: mobile,
+
+      role: "kitchen",
+
+      joinedAt:
+        new Date().toLocaleString()
+
+    });
+
+    localStorage.setItem(
+      "users",
+      JSON.stringify(users)
+    );
+
+  }
+
+  /* SAVE ROLE */
+
+  localStorage.setItem(
+    "role",
+    "kitchen"
+  );
+
+  /* REDIRECT */
+
+  window.location.href =
+    "otp.html";
+
+});

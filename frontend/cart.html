@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+  content="width=device-width, initial-scale=1.0">
+
+  <title>Cart</title>
+
+  <link rel="stylesheet"
+  href="style.css">
+
+</head>
+
+<body>
+
+  <!-- LOGIN CHECK -->
+
+  <script>
+
+    const isLoggedIn =
+      localStorage.getItem("isLoggedIn");
+
+    if(isLoggedIn !== "true"){
+
+      window.location.href =
+        "login.html";
+
+    }
+
+  </script>
+
+  <!-- HEADER -->
+
+  <header class="header">
+
+    <h1>Your Cart</h1>
+
+  </header>
+
+  <!-- CART ITEMS -->
+
+  <section
+    id="cart-items"
+    class="cart-container"
+  ></section>
+
+  <!-- CART SUMMARY -->
+
+  <section class="cart-summary">
+
+    <h2 id="cart-total">
+
+      Total: ₹0
+
+    </h2>
+
+    <br>
+
+    <a href="checkout.html">
+
+      <button class="checkout-btn">
+
+        Proceed To Checkout
+
+      </button>
+
+    </a>
+
+    <br><br>
+
+    <button
+      id="clear-cart"
+      class="clear-btn"
+    >
+
+      Clear Cart
+
+    </button>
+
+  </section>
+
+  <!-- BOTTOM NAV -->
+
+  <nav class="bottom-nav">
+
+    <a href="index.html">
+      🏠 Home
+    </a>
+
+    <a href="cart.html">
+      🛒 Cart
+    </a>
+
+    <a href="orders.html">
+      📦 Orders
+    </a>
+
+    <a href="profile.html">
+      👤 Profile
+    </a>
+
+  </nav>
+
+  <!-- SCRIPT -->
+
+  <script>
+
+    let cart =
+      JSON.parse(
+        localStorage.getItem("cart")
+      ) || [];
+
+    const cartContainer =
+      document.getElementById(
+        "cart-items"
+      );
+
+    const totalElement =
+      document.getElementById(
+        "cart-total"
+      );
+
+    /* RENDER CART */
+
+    function renderCart(){
+
+      cartContainer.innerHTML = "";
+
+      let total = 0;
+
+      if(cart.length === 0){
+
+        cartContainer.innerHTML = `
+
+          <div class="banner">
+
+            <h2>
+              Cart Is Empty
+            </h2>
+
+            <p>
+              Add meals to continue
+            </p>
+
+          </div>
+
+        `;
+
+        totalElement.innerHTML =
+          `Total: ₹0`;
+
+        return;
+
+      }
+
+      cart.forEach((item,index) => {
+
+        const itemTotal =
+          item.price * item.quantity;
+
+        total += itemTotal;
+
+        cartContainer.innerHTML += `
+
+          <div class="cart-card">
+
+            <div>
+
+              <h3>
+                ${item.name}
+              </h3>
+
+              <p>
+                Quantity:
+                ${item.quantity}
+              </p>
+
+              <p>
+                ₹${item.price}
+                each
+              </p>
+
+            </div>
+
+            <div>
+
+              <h2>
+                ₹${itemTotal}
+              </h2>
+
+              <br>
+
+              <button
+                onclick="increaseQty(${index})"
+                class="checkout-btn"
+                style="
+                  padding:6px 10px;
+                  font-size:12px;
+                "
+              >
+                +
+              </button>
+
+              <button
+                onclick="decreaseQty(${index})"
+                class="checkout-btn"
+                style="
+                  padding:6px 10px;
+                  font-size:12px;
+                  background:#555;
+                "
+              >
+                -
+              </button>
+
+              <br><br>
+
+              <button
+                onclick="removeItem(${index})"
+                class="clear-btn"
+              >
+                Remove
+              </button>
+
+            </div>
+
+          </div>
+
+        `;
+
+      });
+
+      totalElement.innerHTML =
+        `Total: ₹${total}`;
+
+    }
+
+    /* INCREASE QUANTITY */
+
+    function increaseQty(index){
+
+      cart[index].quantity++;
+
+      saveCart();
+
+    }
+
+    /* DECREASE QUANTITY */
+
+    function decreaseQty(index){
+
+      if(cart[index].quantity > 1){
+
+        cart[index].quantity--;
+
+      }else{
+
+        cart.splice(index,1);
+
+      }
+
+      saveCart();
+
+    }
+
+    /* REMOVE ITEM */
+
+    function removeItem(index){
+
+      cart.splice(index,1);
+
+      saveCart();
+
+    }
+
+    /* SAVE CART */
+
+    function saveCart(){
+
+      localStorage.setItem(
+        "cart",
+        JSON.stringify(cart)
+      );
+
+      renderCart();
+
+    }
+
+    /* CLEAR CART */
+
+    document.getElementById(
+      "clear-cart"
+    ).addEventListener("click", () => {
+
+      localStorage.removeItem("cart");
+
+      cart = [];
+
+      renderCart();
+
+    });
+
+    /* INITIAL LOAD */
+
+    renderCart();
+
+  </script>
+
+</body>
+
+</html>

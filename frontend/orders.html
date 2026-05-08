@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+  content="width=device-width, initial-scale=1.0">
+
+  <title>My Orders</title>
+
+  <link rel="stylesheet"
+  href="style.css">
+
+</head>
+
+<body>
+
+  <!-- ROLE CHECK -->
+
+  <script>
+
+    const role =
+      localStorage.getItem("role");
+
+    if(role !== "customer"){
+
+      window.location.href =
+        "kitchen.html";
+
+    }
+
+  </script>
+
+  <header class="header">
+
+    <h1>My Orders</h1>
+
+  </header>
+
+  <section
+    id="orders-container"
+    class="cart-container"
+  ></section>
+
+  <nav class="bottom-nav">
+
+    <a href="index.html">🏠 Home</a>
+
+    <a href="cart.html">🛒 Cart</a>
+
+    <a href="orders.html">📦 Orders</a>
+
+    <a href="profile.html">👤 Profile</a>
+
+  </nav>
+
+  <script>
+
+    let orders =
+      JSON.parse(
+        localStorage.getItem("orders")
+      ) || [];
+
+    const container =
+      document.getElementById(
+        "orders-container"
+      );
+
+    function getStatusColor(status){
+
+      if(status === "Accepted"){
+
+        return "blue";
+
+      }
+
+      if(status === "Preparing"){
+
+        return "orange";
+
+      }
+
+      if(status === "Delivered"){
+
+        return "green";
+
+      }
+
+      return "#555";
+
+    }
+
+    function renderOrders(){
+
+      container.innerHTML = "";
+
+      if(orders.length === 0){
+
+        container.innerHTML = `
+
+          <div class="banner">
+
+            <h2>No Orders Found</h2>
+
+            <p>
+              Your orders will appear here
+            </p>
+
+          </div>
+
+        `;
+
+        return;
+
+      }
+
+      orders.reverse().forEach((order) => {
+
+        container.innerHTML += `
+
+          <div class="cart-card">
+
+            <div>
+
+              <h3>
+                Order Total:
+                ₹${order.total}
+              </h3>
+
+              <p>
+                ${order.date}
+              </p>
+
+              <p>
+                Payment:
+                ${order.paymentMethod}
+              </p>
+
+              <p style="
+                color:${getStatusColor(order.status)};
+                font-weight:bold;
+                margin-top:8px;
+              ">
+
+                ${order.status}
+
+              </p>
+
+            </div>
+
+          </div>
+
+        `;
+
+      });
+
+    }
+
+    renderOrders();
+
+  </script>
+
+</body>
+
+</html>

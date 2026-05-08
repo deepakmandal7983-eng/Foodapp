@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+  content="width=device-width, initial-scale=1.0">
+
+  <title>Kitchen Partner Panel</title>
+
+  <link rel="stylesheet"
+  href="style.css">
+
+</head>
+
+<body>
+
+  <!-- LOGIN + ROLE CHECK -->
+
+  <script>
+
+    const isLoggedIn =
+      localStorage.getItem("isLoggedIn");
+
+    const role =
+      localStorage.getItem("role");
+
+    if(isLoggedIn !== "true"){
+
+      window.location.href =
+        "login.html";
+
+    }
+
+    if(role !== "kitchen"){
+
+      window.location.href =
+        "index.html";
+
+    }
+
+  </script>
+
+  <!-- HEADER -->
+
+  <header class="header">
+
+    <div style="
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    ">
+
+      <h1>Kitchen Partner</h1>
+
+      <button
+        id="logout-btn"
+        style="
+          background:white;
+          color:#ff5722;
+          border:none;
+          padding:8px 12px;
+          border-radius:8px;
+          font-weight:bold;
+        "
+      >
+        Logout
+      </button>
+
+    </div>
+
+  </header>
+
+  <!-- ADD MEAL FORM -->
+
+  <section style="padding:15px;">
+
+    <input
+      type="text"
+      placeholder="Meal Name"
+      class="search"
+      id="meal-name"
+    >
+
+    <br><br>
+
+    <input
+      type="number"
+      placeholder="Meal Price"
+      class="search"
+      id="meal-price"
+    >
+
+    <br><br>
+
+    <textarea
+      placeholder="Meal Description"
+      class="search"
+      rows="4"
+      id="meal-description"
+    ></textarea>
+
+    <br><br>
+
+    <input
+      type="file"
+      class="search"
+      id="meal-image"
+      accept="image/*"
+    >
+
+    <br><br>
+
+    <button
+      id="add-meal"
+      class="checkout-btn"
+    >
+
+      Add Meal
+
+    </button>
+
+  </section>
+
+  <!-- MEAL LIST -->
+
+  <section
+    id="partner-meals"
+    class="food-list"
+  ></section>
+
+  <!-- BOTTOM NAV -->
+
+  <nav class="bottom-nav">
+
+    <a href="kitchen.html">
+      🍱 Kitchen
+    </a>
+
+    <a href="kitchen-orders.html">
+      📦 Orders
+    </a>
+
+    <a href="kitchen-earnings.html">
+      💰 Earnings
+    </a>
+
+  </nav>
+
+  <!-- SCRIPT -->
+
+  <script>
+
+    let meals =
+      JSON.parse(
+        localStorage.getItem("meals")
+      ) || [];
+
+    const mealsContainer =
+      document.getElementById(
+        "partner-meals"
+      );
+
+    /* RENDER MEALS */
+
+    function renderMeals(){
+
+      mealsContainer.innerHTML = "";
+
+      if(meals.length === 0){
+
+        mealsContainer.innerHTML = `
+
+          <div class="banner">
+
+            <h2>
+              No Meals Added
+            </h2>
+
+            <p>
+              Add your first meal
+            </p>
+
+          </div>
+
+        `;
+
+        return;
+
+      }
+
+      meals.forEach((meal,index) => {
+
+        mealsContainer.innerHTML += `
+
+          <div class="food-card">
+
+            <img
+              src="${meal.image}"
+              alt="${meal.name}"
+            >
+
+            <h3>
+              ${meal.name}
+            </h3>
+
+            <p>
+              ${meal.description}
+            </p>
+
+            <h4>
+              ₹${meal.price}
+            </h4>
+
+            <button
+              onclick="deleteMeal(${index})"
+              class="clear-btn"
+            >
+
+              Delete
+
+            </button>
+
+          </div>
+
+        `;
+
+      });
+
+    }
+
+    /* ADD MEAL */
+
+    document.getElementById(
+      "add-meal"
+    ).addEventListener("click", () => {
+
+      const name =
+        document.getElementById(
+          "meal-name"
+        ).value;
+
+      const price =
+        document.getElementById(
+          "meal-price"
+        ).value;
+
+      const description =
+        document.getElementById(
+          "meal-description"
+        ).value;
+
+      const imageInput =
+        document.getElementById(
+          "meal-image"
+        );
+
+      const file =
+        imageInput.files[0];
+
+      if(
+        name === "" ||
+        price === "" ||
+        description === "" ||
+        !file
+      ){
+
+        alert(
+          "Please fill all fields"
+        );
+
+        return;
+
+      }
+
+      const reader =
+        new FileReader();
+
+      reader.onload = function(e){
+
+        meals.push({
+
+          name: name,
+
+          price: Number(price),
+
+          description: description,
+
+          image: e.target.result
+
+        });
+
+        localStorage.setItem(
+          "meals",
+          JSON.stringify(meals)
+        );
+
+        renderMeals();
+
+        /* CLEAR FORM */
+
+        document.getElementById(
+          "meal-name"
+        ).value = "";
+
+        document.getElementById(
+          "meal-price"
+        ).value = "";
+
+        document.getElementById(
+          "meal-description"
+        ).value = "";
+
+        document.getElementById(
+          "meal-image"
+        ).value = "";
+
+      };
+
+      reader.readAsDataURL(file);
+
+    });
+
+    /* DELETE MEAL */
+
+    function deleteMeal(index){
+
+      meals.splice(index,1);
+
+      localStorage.setItem(
+        "meals",
+        JSON.stringify(meals)
+      );
+
+      renderMeals();
+
+    }
+
+    /* LOGOUT */
+
+    document.getElementById(
+      "logout-btn"
+    ).addEventListener("click", () => {
+
+      localStorage.removeItem(
+        "isLoggedIn"
+      );
+
+      localStorage.removeItem(
+        "role"
+      );
+
+      window.location.href =
+        "login.html";
+
+    });
+
+    /* INITIAL LOAD */
+
+    renderMeals();
+
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+  content="width=device-width, initial-scale=1.0">
+
+  <title>Checkout</title>
+
+  <link rel="stylesheet"
+  href="style.css">
+
+</head>
+
+<body>
+
+  <header class="header">
+
+    <h1>Checkout</h1>
+
+  </header>
+
+  <div class="cart-container">
+
+    <div class="cart-card">
+
+      <div>
+
+        <h3>Delivery Charge</h3>
+
+        <p>Fast Home Delivery</p>
+
+      </div>
+
+      <h2>₹40</h2>
+
+    </div>
+
+    <div class="cart-card">
+
+      <div>
+
+        <h3>Total Payable</h3>
+
+        <p>Including delivery charges</p>
+
+      </div>
+
+      <h2 id="final-total">₹0</h2>
+
+    </div>
+
+  </div>
+
+  <section style="padding:15px;">
+
+    <input
+      type="text"
+      placeholder="Full Name"
+      class="search"
+      id="name"
+    >
+
+    <br><br>
+
+    <input
+      type="text"
+      placeholder="Mobile Number"
+      class="search"
+      id="mobile"
+    >
+
+    <br><br>
+
+    <textarea
+      placeholder="Delivery Address"
+      class="search"
+      rows="4"
+      id="address"
+    ></textarea>
+
+    <br><br>
+
+    <select
+      class="search"
+      id="payment"
+    >
+
+      <option>Cash On Delivery</option>
+
+      <option>UPI Payment</option>
+
+      <option>Card Payment</option>
+
+    </select>
+
+    <br><br>
+
+    <button
+      id="place-order"
+      class="checkout-btn"
+    >
+
+      Place Order
+
+    </button>
+
+  </section>
+
+  <nav class="bottom-nav">
+
+    <a href="index.html">🏠 Home</a>
+
+    <a href="cart.html">🛒 Cart</a>
+
+    <a href="orders.html">📦 Orders</a>
+
+    <a href="profile.html">👤 Profile</a>
+
+  </nav>
+
+  <script>
+
+    /* CART DATA */
+
+    let cart =
+      JSON.parse(
+        localStorage.getItem("cart")
+      ) || [];
+
+    let total = 0;
+
+    cart.forEach((item) => {
+
+      total += item.price * item.quantity;
+
+    });
+
+    total += 40;
+
+    document.getElementById("final-total")
+      .innerHTML = `₹${total}`;
+
+    /* AUTO FILL PROFILE */
+
+    const savedProfile =
+      JSON.parse(
+        localStorage.getItem("profile")
+      );
+
+    if(savedProfile){
+
+      document.getElementById("name").value =
+        savedProfile.name;
+
+      document.getElementById("mobile").value =
+        savedProfile.mobile;
+
+      document.getElementById("address").value =
+        savedProfile.address;
+
+    }
+
+    /* PLACE ORDER */
+
+    document.getElementById("place-order")
+      .addEventListener("click", () => {
+
+        const name =
+          document.getElementById("name").value;
+
+        const mobile =
+          document.getElementById("mobile").value;
+
+        const address =
+          document.getElementById("address").value;
+
+        const payment =
+          document.getElementById("payment").value;
+
+        if(
+          name === "" ||
+          mobile === "" ||
+          address === ""
+        ){
+
+          alert("Please fill all details");
+
+          return;
+
+        }
+
+        let orders =
+          JSON.parse(
+            localStorage.getItem("orders")
+          ) || [];
+
+        const newOrder = {
+
+          customerName: name,
+
+          mobile: mobile,
+
+          address: address,
+
+          paymentMethod: payment,
+
+          items: cart,
+
+          total: total,
+
+          date: new Date().toLocaleString(),
+
+          status: "Preparing"
+
+        };
+
+        orders.push(newOrder);
+
+        localStorage.setItem(
+          "orders",
+          JSON.stringify(orders)
+        );
+
+        localStorage.removeItem("cart");
+
+        window.location.href =
+          "success.html";
+
+      });
+
+  </script>
+
+</body>
+
+</html>

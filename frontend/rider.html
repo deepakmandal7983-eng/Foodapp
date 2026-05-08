@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+  content="width=device-width, initial-scale=1.0">
+
+  <title>Delivery Rider</title>
+
+  <link rel="stylesheet"
+  href="style.css">
+
+</head>
+
+<body>
+
+  <!-- ROLE CHECK -->
+
+  <script>
+
+    const role =
+      localStorage.getItem("role");
+
+    if(role !== "rider"){
+
+      window.location.href =
+        "index.html";
+
+    }
+
+  </script>
+
+  <!-- HEADER -->
+
+  <header class="header">
+
+    <div style="
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    ">
+
+      <h1>Delivery Rider</h1>
+
+      <button
+        id="logout-btn"
+        style="
+          background:white;
+          color:#ff5722;
+          border:none;
+          padding:8px 12px;
+          border-radius:8px;
+          font-weight:bold;
+        "
+      >
+        Logout
+      </button>
+
+    </div>
+
+  </header>
+
+  <!-- ORDERS -->
+
+  <section
+    id="delivery-orders"
+    class="cart-container"
+  ></section>
+
+  <!-- NAVIGATION -->
+
+  <nav class="bottom-nav">
+
+    <a href="rider.html">🛵 Deliveries</a>
+
+    <a href="profile.html">👤 Profile</a>
+
+  </nav>
+
+  <!-- SCRIPT -->
+
+  <script>
+
+    let orders =
+      JSON.parse(
+        localStorage.getItem("orders")
+      ) || [];
+
+    const container =
+      document.getElementById(
+        "delivery-orders"
+      );
+
+    function renderOrders(){
+
+      container.innerHTML = "";
+
+      const activeOrders =
+        orders.filter(
+          order =>
+          order.status === "Accepted" ||
+          order.status === "Preparing"
+        );
+
+      if(activeOrders.length === 0){
+
+        container.innerHTML = `
+
+          <div class="banner">
+
+            <h2>No Deliveries</h2>
+
+            <p>
+              Delivery orders will appear here
+            </p>
+
+          </div>
+
+        `;
+
+        return;
+
+      }
+
+      activeOrders.forEach((order,index) => {
+
+        container.innerHTML += `
+
+          <div class="cart-card">
+
+            <div>
+
+              <h3>
+                ${order.customerName}
+              </h3>
+
+              <p>
+                ${order.mobile}
+              </p>
+
+              <p>
+                ${order.address}
+              </p>
+
+              <p>
+                ₹${order.total}
+              </p>
+
+              <p>
+                ${order.status}
+              </p>
+
+            </div>
+
+            <div>
+
+              <button
+                onclick="deliverOrder(${index})"
+                class="checkout-btn"
+                style="
+                  background:green;
+                  padding:10px;
+                  font-size:12px;
+                "
+              >
+
+                Delivered
+
+              </button>
+
+            </div>
+
+          </div>
+
+        `;
+
+      });
+
+    }
+
+    function deliverOrder(index){
+
+      const activeOrders =
+        orders.filter(
+          order =>
+          order.status === "Accepted" ||
+          order.status === "Preparing"
+        );
+
+      const selectedOrder =
+        activeOrders[index];
+
+      const realIndex =
+        orders.findIndex(
+          order =>
+          order.date === selectedOrder.date
+        );
+
+      orders[realIndex].status =
+        "Delivered";
+
+      localStorage.setItem(
+        "orders",
+        JSON.stringify(orders)
+      );
+
+      renderOrders();
+
+    }
+
+    /* LOGOUT */
+
+    document.getElementById("logout-btn")
+      .addEventListener("click", () => {
+
+        localStorage.removeItem("isLoggedIn");
+
+        localStorage.removeItem("role");
+
+        window.location.href =
+          "login.html";
+
+      });
+
+    renderOrders();
+
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+  content="width=device-width, initial-scale=1.0">
+
+  <title>Order Success</title>
+
+  <link rel="stylesheet"
+  href="style.css">
+
+</head>
+
+<body>
+
+  <!-- LOGIN CHECK -->
+
+  <script>
+
+    const isLoggedIn =
+      localStorage.getItem("isLoggedIn");
+
+    if(isLoggedIn !== "true"){
+
+      window.location.href =
+        "login.html";
+
+    }
+
+  </script>
+
+  <!-- SUCCESS BOX -->
+
+  <section style="
+    padding:20px;
+    margin-top:80px;
+    text-align:center;
+  ">
+
+    <div class="banner">
+
+      <h1 style="
+        font-size:60px;
+        margin-bottom:10px;
+      ">
+        ✅
+      </h1>
+
+      <h2 style="
+        color:#ff5722;
+        margin-bottom:10px;
+      ">
+
+        Order Placed Successfully
+
+      </h2>
+
+      <p style="
+        color:#666;
+        margin-bottom:20px;
+      ">
+
+        Your food is being prepared
+
+      </p>
+
+      <a href="orders.html">
+
+        <button class="checkout-btn">
+
+          Track Order
+
+        </button>
+
+      </a>
+
+      <br><br>
+
+      <a href="index.html">
+
+        <button
+          class="checkout-btn"
+          style="
+            background:#222;
+          "
+        >
+
+          Back To Home
+
+        </button>
+
+      </a>
+
+    </div>
+
+  </section>
+
+  <!-- ORDER INFO -->
+
+  <section style="
+    padding:15px;
+  ">
+
+    <div class="cart-card">
+
+      <div>
+
+        <h3>
+          Delivery Status
+        </h3>
+
+        <p>
+          Kitchen preparing your order
+        </p>
+
+      </div>
+
+      <div>
+
+        <h2>
+          🕒
+        </h2>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- BOTTOM NAV -->
+
+  <nav class="bottom-nav">
+
+    <a href="index.html">
+      🏠 Home
+    </a>
+
+    <a href="cart.html">
+      🛒 Cart
+    </a>
+
+    <a href="orders.html">
+      📦 Orders
+    </a>
+
+    <a href="profile.html">
+      👤 Profile
+    </a>
+
+  </nav>
+
+</body>
+
+</html>

@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+  content="width=device-width, initial-scale=1.0">
+
+  <title>TiffinBox</title>
+
+  <link rel="stylesheet"
+  href="style.css">
+
+</head>
+
+<body>
+
+  <!-- LOGIN CHECK -->
+
+  <script>
+
+    const isLoggedIn =
+      localStorage.getItem("isLoggedIn");
+
+    const role =
+      localStorage.getItem("role");
+
+    if(isLoggedIn !== "true"){
+
+      window.location.href =
+        "login.html";
+
+    }
+
+    if(
+      role === "kitchen"
+    ){
+
+      window.location.href =
+        "kitchen.html";
+
+    }
+
+    if(
+      role === "rider"
+    ){
+
+      window.location.href =
+        "rider.html";
+
+    }
+
+    if(
+      role === "admin"
+    ){
+
+      window.location.href =
+        "admin.html";
+
+    }
+
+  </script>
+
+  <!-- HEADER -->
+
+  <header class="header">
+
+    <div style="
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    ">
+
+      <h1>TiffinBox</h1>
+
+      <button
+        id="logout-btn"
+        style="
+          background:white;
+          color:#ff5722;
+          border:none;
+          padding:8px 12px;
+          border-radius:8px;
+          font-weight:bold;
+        "
+      >
+        Logout
+      </button>
+
+    </div>
+
+    <br>
+
+    <!-- SEARCH -->
+
+    <input
+      type="text"
+      placeholder="Search tiffin..."
+      class="search"
+      id="search-input"
+    >
+
+  </header>
+
+  <!-- BANNER -->
+
+  <section class="banner">
+
+    <h2>
+      Healthy Home Style Food
+    </h2>
+
+    <p>
+      Fresh meals delivered daily
+    </p>
+
+  </section>
+
+  <!-- FOOD LIST -->
+
+  <section
+    class="food-list"
+    id="food-list"
+  ></section>
+
+  <!-- BOTTOM NAV -->
+
+  <nav class="bottom-nav">
+
+    <a href="index.html">
+      🏠 Home
+    </a>
+
+    <a href="cart.html">
+      🛒 Cart
+    </a>
+
+    <a href="orders.html">
+      📦 Orders
+    </a>
+
+    <a href="profile.html">
+      👤 Profile
+    </a>
+
+  </nav>
+
+  <!-- SCRIPT -->
+
+  <script>
+
+    /* LOAD MEALS */
+
+    let meals =
+      JSON.parse(
+        localStorage.getItem("meals")
+      ) || [];
+
+    const foodList =
+      document.getElementById(
+        "food-list"
+      );
+
+    /* DEFAULT DEMO MEALS */
+
+    if(meals.length === 0){
+
+      meals = [
+
+        {
+
+          name:
+            "Basic Tiffin",
+
+          description:
+            "4 Roti + Sabji",
+
+          price:
+            80,
+
+          image:
+            "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=500&q=80"
+
+        },
+
+        {
+
+          name:
+            "Mini Thali",
+
+          description:
+            "Dal + Rice + Roti",
+
+          price:
+            120,
+
+          image:
+            "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=500&q=80"
+
+        },
+
+        {
+
+          name:
+            "Full Thali",
+
+          description:
+            "Paneer + Dal + Rice",
+
+          price:
+            180,
+
+          image:
+            "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=500&q=80"
+
+        }
+
+      ];
+
+    }
+
+    /* RENDER MEALS */
+
+    function renderMeals(data){
+
+      foodList.innerHTML = "";
+
+      if(data.length === 0){
+
+        foodList.innerHTML = `
+
+          <div class="banner">
+
+            <h2>
+              No Meals Found
+            </h2>
+
+            <p>
+              Try another search
+            </p>
+
+          </div>
+
+        `;
+
+        return;
+
+      }
+
+      data.forEach((meal) => {
+
+        foodList.innerHTML += `
+
+          <div class="food-card">
+
+            <img
+              src="${meal.image}"
+              alt="${meal.name}"
+            >
+
+            <h3>
+              ${meal.name}
+            </h3>
+
+            <p>
+              ${meal.description}
+            </p>
+
+            <h4>
+              ₹${meal.price}
+            </h4>
+
+            <button
+              class="cart-btn"
+              data-name="${meal.name}"
+              data-price="${meal.price}"
+            >
+
+              Add To Cart
+
+            </button>
+
+          </div>
+
+        `;
+
+      });
+
+      setupCartButtons();
+
+    }
+
+    /* CART SYSTEM */
+
+    function setupCartButtons(){
+
+      const buttons =
+        document.querySelectorAll(
+          ".cart-btn"
+        );
+
+      buttons.forEach((button) => {
+
+        button.addEventListener(
+          "click",
+          () => {
+
+            const itemName =
+              button.dataset.name;
+
+            const itemPrice =
+              button.dataset.price;
+
+            let cart =
+              JSON.parse(
+                localStorage.getItem("cart")
+              ) || [];
+
+            const existingItem =
+              cart.find(
+                item =>
+                item.name === itemName
+              );
+
+            if(existingItem){
+
+              existingItem.quantity++;
+
+            }else{
+
+              cart.push({
+
+                name: itemName,
+
+                price: Number(itemPrice),
+
+                quantity: 1
+
+              });
+
+            }
+
+            localStorage.setItem(
+              "cart",
+              JSON.stringify(cart)
+            );
+
+            updateCartUI();
+
+          }
+
+        );
+
+      });
+
+    }
+
+    /* UPDATE CART COUNT */
+
+    function updateCartUI(){
+
+      const cartLink =
+        document.querySelectorAll(
+          ".bottom-nav a"
+        )[1];
+
+      let cart =
+        JSON.parse(
+          localStorage.getItem("cart")
+        ) || [];
+
+      let totalItems = 0;
+
+      cart.forEach((item) => {
+
+        totalItems += item.quantity;
+
+      });
+
+      cartLink.innerHTML =
+        `🛒 Cart (${totalItems})`;
+
+    }
+
+    updateCartUI();
+
+    /* SEARCH SYSTEM */
+
+    document.getElementById(
+      "search-input"
+    ).addEventListener("keyup", (e) => {
+
+      const value =
+        e.target.value.toLowerCase();
+
+      const filteredMeals =
+        meals.filter((meal) => {
+
+          return (
+            meal.name
+            .toLowerCase()
+            .includes(value)
+          );
+
+        });
+
+      renderMeals(filteredMeals);
+
+    });
+
+    /* LOGOUT */
+
+    document.getElementById(
+      "logout-btn"
+    ).addEventListener("click", () => {
+
+      localStorage.removeItem(
+        "isLoggedIn"
+      );
+
+      localStorage.removeItem(
+        "role"
+      );
+
+      window.location.href =
+        "login.html";
+
+    });
+
+    /* INITIAL LOAD */
+
+    renderMeals(meals);
+
+  </script>
+
+</body>
+
+</html>
